@@ -40,9 +40,24 @@ export default async function handler(req, res) {
 
     if (req.method === 'POST') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-      const conversationId = String(body.conversationId || '');
+      let conversationId = String(body.conversationId || '');
+      const bookId = String(body.bookId || '');
       const message = String(body.message || '').trim();
-      if (!conversationId || !message || message.length > 2000) return res.status(400).json({ error: 'Conversation and message (up to 2,000 characters) are required' });
+      if (!message || message.length > 2000) return res.status(400).json({ error: 'A message (up to 2,000 characters) is required' });
+
+      if (!conversationId && bookId) {
+        const books = await sql`SELECT id, seller_id FROM books WHERE id = ${bookId} AND status = 'active' LIMIT 1`;
+        if (!books[0]) return res.status(404).json({ error: 'This book is no longer available' });
+        if (books[0].seller_id === userId) return res.status(400).json({ error: 'You cannot message yourself about your own listing' });
+        const conversations = await sql`
+          INSERT INTO conversations (book_id, buyer_id, seller_id)
+          VALUES (${bookId}, ${userId}, ${books[0].seller_id})
+          ON CONFLICT (book_id, buyer_id) DO UPDATE SET seller_id = EXCLUDED.seller_id
+          RETURNING id
+        `;
+        conversationId = conversations[0].id;
+      }
+      if (!conversationId) return res.status(400).json({ error: 'Book or conversation is required' });
       const allowed = await sql`SELECT id FROM conversations WHERE id = ${conversationId} AND (buyer_id = ${userId} OR seller_id = ${userId}) LIMIT 1`;
       if (!allowed[0]) return res.status(404).json({ error: 'Conversation not found' });
       const rows = await sql`
@@ -50,7 +65,7 @@ export default async function handler(req, res) {
         VALUES (${conversationId}, ${userId}, ${message})
         RETURNING id, body, created_at, sender_id
       `;
-      return res.status(201).json({ message: rows[0] });
+      return res.status(201).json({ message: rows[0], conversationId });
     }
     res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ error: 'Method not allowed' });
