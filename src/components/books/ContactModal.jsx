@@ -4,19 +4,33 @@ import { useApp } from '../../context/AppContext';
 import { Phone, Mail, MapPin, Building2, Send, MessageSquare, CheckCircle, ShieldAlert } from 'lucide-react';
 
 export default function ContactModal({ book, onClose }) {
-  const { showToast } = useApp();
+  const { showToast, isLoggedIn, setAuthModalMode } = useApp();
   const [message, setMessage] = useState(`Hi ${book?.sellerName || 'Seller'}, I am interested in buying your book "${book?.title}". Is it still available near ${book?.area}?`);
   const [sent, setSent] = useState(false);
 
   if (!book) return null;
 
-  const handleSendMessage = (e) => {
+  const handleSendMessage = async (e) => {
     e.preventDefault();
-    setSent(true);
-    showToast(`Direct message sent to ${book.sellerName}!`, 'success');
-    setTimeout(() => {
-      onClose();
-    }, 1800);
+    if (!isLoggedIn) {
+      setAuthModalMode('login');
+      showToast('Please log in to message the seller', 'info');
+      return;
+    }
+    try {
+      const response = await fetch('/api/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bookId: book.id, message })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to send message');
+      setSent(true);
+      showToast('Message sent to the seller!', 'success');
+      setTimeout(() => onClose(), 1800);
+    } catch (error) {
+      showToast(error.message, 'error');
+    }
   };
 
   return (
@@ -89,7 +103,7 @@ export default function ContactModal({ book, onClose }) {
           </a>
         </div>
 
-        {/* Simulated Instant Chat Form */}
+        {/* Persistent in-app message form */}
         <form onSubmit={handleSendMessage} className="space-y-3 pt-2 border-t border-slate-100">
           <label className="block text-xs font-bold text-slate-700 flex items-center gap-1.5">
             <MessageSquare className="w-4 h-4 text-blue-600" />
@@ -99,7 +113,7 @@ export default function ContactModal({ book, onClose }) {
           {sent ? (
             <div className="p-4 bg-emerald-50 text-emerald-800 rounded-xl border border-emerald-200 text-center text-xs font-bold flex items-center justify-center gap-2">
               <CheckCircle className="w-5 h-5 text-emerald-600" />
-              Message delivered to {book.sellerName}!
+              Message saved for {book.sellerName}!
             </div>
           ) : (
             <>
