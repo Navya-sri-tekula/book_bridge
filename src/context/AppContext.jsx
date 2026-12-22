@@ -57,7 +57,8 @@ export function AppProvider({ children }) {
         sellerCollege: book.seller_college || book.sellerCollege || book.college || '',
         images: Array.isArray(book.images) && book.images.length ? book.images : (book.image_url ? [book.image_url] : []),
         datePosted: book.created_at || book.datePosted,
-        status: book.status === 'sold' ? 'Sold' : 'Active'
+        status: book.status === 'sold' ? 'Sold' : 'Active',
+        isUserListing: book.is_user_listing === true || book.isUserListing === true
       })));
     }).catch(() => {});
     fetch('/api/auth').then((response) => response.json()).then((data) => {
@@ -144,8 +145,28 @@ export function AppProvider({ children }) {
     }
   };
 
-  const updateBook = (bookId, updatedFields) => {
-    showToast('Editing listings will be available in the next update.', 'info');
+  const updateBook = async (bookId, updatedFields) => {
+    try {
+      const response = await fetch('/api/books', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: bookId, ...updatedFields })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to save listing changes');
+      const updated = data.book;
+      setBooks((prev) => prev.map((book) => book.id === bookId ? {
+        ...book,
+        ...updatedFields,
+        price: Number(updatedFields.price),
+        updated_at: updated.updated_at
+      } : book));
+      showToast('Listing updated successfully!', 'success');
+      return true;
+    } catch (error) {
+      showToast(error.message || 'Unable to update listing', 'error');
+      return false;
+    }
   };
 
   const markAsSold = async (bookId) => {
