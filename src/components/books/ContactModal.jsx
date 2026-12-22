@@ -1,12 +1,18 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Modal from '../common/Modal';
 import { useApp } from '../../context/AppContext';
 import { Phone, Mail, MapPin, Building2, Send, MessageSquare, CheckCircle, ShieldAlert } from 'lucide-react';
 
 export default function ContactModal({ book, onClose }) {
-  const { showToast, isLoggedIn, setAuthModalMode } = useApp();
+  const { showToast, isLoggedIn, setAuthModalMode, navigateTo } = useApp();
   const [message, setMessage] = useState(`Hi ${book?.sellerName || 'Seller'}, I am interested in buying your book "${book?.title}". Is it still available near ${book?.area}?`);
   const [sent, setSent] = useState(false);
+
+  useEffect(() => {
+    if (!book) return;
+    setMessage(`Hi ${book.sellerName || 'Seller'}, I am interested in buying your book "${book.title}". Is it still available near ${book.area}?`);
+    setSent(false);
+  }, [book?.id]);
 
   if (!book) return null;
 
@@ -27,7 +33,10 @@ export default function ContactModal({ book, onClose }) {
       if (!response.ok) throw new Error(data.error || 'Unable to send message');
       setSent(true);
       showToast('Message sent to the seller!', 'success');
-      setTimeout(() => onClose(), 1800);
+      setTimeout(() => {
+        onClose();
+        navigateTo('messages');
+      }, 900);
     } catch (error) {
       showToast(error.message, 'error');
     }
