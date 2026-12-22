@@ -80,21 +80,32 @@ export function AppProvider({ children }) {
     });
   };
 
-  const addBook = (newBook) => {
-    const createdBook = {
-      ...newBook,
-      id: 'b_' + Date.now(),
-      sellerName: currentUser.name,
-      sellerPhone: currentUser.phone,
-      sellerEmail: currentUser.email,
-      sellerCollege: currentUser.college,
-      isUserListing: true,
-      status: 'Active',
-      datePosted: 'Just now'
-    };
-    setBooks((prev) => [createdBook, ...prev]);
-    showToast('Book posted successfully!', 'success');
-    navigateTo('my-listings');
+  const addBook = async (newBook) => {
+    if (!isLoggedIn) {
+      setAuthModalMode('login');
+      showToast('Please log in before posting a book', 'info');
+      return;
+    }
+    try {
+      const response = await fetch('/api/books', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...newBook, college: currentUser.college })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to post this book');
+      const book = data.book;
+      const createdBook = {
+        ...book, sellerName: currentUser.name, sellerEmail: currentUser.email,
+        sellerPhone: currentUser.phone, sellerCollege: currentUser.college,
+        images: Array.isArray(book.images) ? book.images : [],
+        status: 'Active', isUserListing: true, datePosted: book.created_at
+      };
+      setBooks((prev) => [createdBook, ...prev]);
+      showToast('Book posted successfully!', 'success');
+      navigateTo('my-listings');
+    } catch (error) {
+      showToast(error.message || 'Unable to post this book', 'error');
+    }
   };
 
   const updateBook = (bookId, updatedFields) => {
@@ -104,17 +115,28 @@ export function AppProvider({ children }) {
     showToast('Listing updated!', 'success');
   };
 
-  const markAsSold = (bookId) => {
-    setBooks((prev) =>
-      prev.map((b) => (b.id === bookId ? { ...b, status: 'Sold' } : b))
-    );
-    showToast('Marked book as sold!', 'info');
+  const markAsSold = async (bookId) => {
+    try {
+      const response = await fetch('/api/books', {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: bookId, status: 'sold' })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to update listing');
+      setBooks((prev) => prev.map((b) => (b.id === bookId ? { ...b, status: 'Sold' } : b)));
+      showToast('Marked book as sold!', 'info');
+    } catch (error) { showToast(error.message, 'error'); }
   };
 
-  const deleteBook = (bookId) => {
-    setBooks((prev) => prev.filter((b) => b.id !== bookId));
-    setWishlist((prev) => prev.filter((id) => id !== bookId));
-    showToast('Listing deleted', 'info');
+  const deleteBook = async (bookId) => {
+    try {
+      const response = await fetch('/api/books?id=' + encodeURIComponent(bookId), { method: 'DELETE' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to remove listing');
+      setBooks((prev) => prev.filter((b) => b.id !== bookId));
+      setWishlist((prev) => prev.filter((id) => id !== bookId));
+      showToast('Listing removed', 'info');
+    } catch (error) { showToast(error.message, 'error'); }
   };
 
   const updateProfile = (updatedProfile) => {
@@ -122,30 +144,36 @@ export function AppProvider({ children }) {
     showToast('Profile details updated!', 'success');
   };
 
-  const loginUser = (email) => {
+  const loginUser = async (email, password) => {
+    const response = await fetch('/api/auth', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'login', email, password })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Unable to log in');
+    setCurrentUser(data.user);
     setIsLoggedIn(true);
     setAuthModalMode(null);
-    showToast(`Welcome back, ${currentUser.name}!`, 'success');
+    showToast(`Welcome back, ${data.user.name}!`, 'success');
   };
 
-  const registerUser = (userData) => {
-    const newUser = {
-      name: userData.name,
-      email: userData.email,
-      phone: userData.phone,
-      college: userData.college,
-      area: userData.area,
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
-      joinedDate: 'Just joined'
-    };
-    setCurrentUser(newUser);
+  const registerUser = async (userData) => {
+    const response = await fetch('/api/auth', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'register', ...userData })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Unable to create account');
+    setCurrentUser(data.user);
     setIsLoggedIn(true);
     setAuthModalMode(null);
     showToast('Account created successfully!', 'success');
   };
 
-  const logoutUser = () => {
+  const logoutUser = async () => {
+    await fetch('/api/auth', { method: 'DELETE' });
     setIsLoggedIn(false);
+    setCurrentUser(INITIAL_USER);
     showToast('Logged out of BookBridge', 'info');
   };
 
