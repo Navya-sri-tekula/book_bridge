@@ -1,6 +1,6 @@
 import { neon } from '@neondatabase/serverless';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
-import { clearSession, getUserId, setSession } from './_lib/session.js';
+import { clearSession, getUserId, setSession } from '../lib/session.js';
 
 const publicUser = (user) => ({
   id: user.id, name: user.name, email: user.email, phone: user.phone,
