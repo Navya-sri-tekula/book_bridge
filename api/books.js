@@ -1,5 +1,5 @@
 import { neon } from '@neondatabase/serverless';
-import { getUserId } from './_lib/session.js';
+import { getUserId } from '../lib/session.js';
 
 const toBook = (row) => ({
   ...row,
