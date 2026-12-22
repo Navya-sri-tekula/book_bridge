@@ -65,6 +65,8 @@ export function AppProvider({ children }) {
       if (data.user) {
         setCurrentUser({ ...data.user, joinedDate: data.user.created_at || 'BookBridge member' });
         setIsLoggedIn(true);
+        fetch('/api/wishlist').then((response) => response.ok ? response.json() : null)
+          .then((saved) => { if (active && saved?.bookIds) setWishlist(saved.bookIds); }).catch(() => {});
       } else {
         setIsLoggedIn(false);
       }
@@ -94,17 +96,24 @@ export function AppProvider({ children }) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const toggleWishlist = (bookId) => {
-    setWishlist((prev) => {
-      const exists = prev.includes(bookId);
-      if (exists) {
-        showToast('Removed from wishlist', 'info');
-        return prev.filter((id) => id !== bookId);
-      } else {
-        showToast('Saved to wishlist!', 'success');
-        return [...prev, bookId];
-      }
-    });
+  const toggleWishlist = async (bookId) => {
+    if (!isLoggedIn) {
+      setAuthModalMode('login');
+      showToast('Log in to save books to your wishlist', 'info');
+      return;
+    }
+    const exists = wishlist.includes(bookId);
+    try {
+      const response = await fetch('/api/wishlist', {
+        method: exists ? 'DELETE' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bookId })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to update wishlist');
+      setWishlist((prev) => exists ? prev.filter((id) => id !== bookId) : [...prev, bookId]);
+      showToast(exists ? 'Removed from wishlist' : 'Saved to wishlist!', exists ? 'info' : 'success');
+    } catch (error) { showToast(error.message, 'error'); }
   };
 
   const addBook = async (newBook) => {
