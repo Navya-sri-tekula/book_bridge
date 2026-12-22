@@ -49,7 +49,8 @@ npm run dev
 Create a local `.env.local` file for server-only environment variables:
 
 ```env
-DATABASE_URL=your_neon_pooled_connection_string\nSESSION_SECRET=your_random_64_character_secret
+DATABASE_URL=your_neon_pooled_connection_string
+SESSION_SECRET=your_random_64_character_secret
 ```
 
 Never expose `DATABASE_URL` or `SESSION_SECRET` through a `VITE_` variable or commit secrets to Git. Both must be configured as server-side environment variables in Vercel.
@@ -78,9 +79,11 @@ The repository contains the React marketplace interface, a Vercel serverless API
 - [x] Vercel production deployment
 - [x] Neon Postgres project and core schema
 - [x] Server-side registration, login, logout, and signed HTTP-only sessions
-- [x] Persistent book listing create/read, mark-as-sold, and soft-delete (owner-checked)\n- [ ] Full listing edit/update flow
+- [x] Persistent book listing create/read, mark-as-sold, and soft-delete (owner-checked)
+- [ ] Full listing edit/update flow
 - [x] Persistent per-user wishlist
-- [x] Persist initial buyer-to-seller messages and create conversations\n- [ ] Inbox, conversation history, and realtime message updates
+- [x] Persist initial buyer-to-seller messages and create conversations
+- [ ] Inbox, conversation history, and realtime message updates
 - [ ] Reviews and moderation safeguards
 - [ ] Secure image storage and upload validation
 - [ ] Payment provider integration (requires provider/account setup)
