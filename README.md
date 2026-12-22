@@ -83,7 +83,8 @@ The repository contains the React marketplace interface, a Vercel serverless API
 - [ ] Full listing edit/update flow
 - [x] Persistent per-user wishlist
 - [x] Persist initial buyer-to-seller messages and create conversations
-- [x] Inbox, conversation history, and reply support\n- [ ] Realtime message updates and unread indicators
+- [x] Inbox, conversation history, and reply support
+- [ ] Realtime message updates and unread indicators
 - [ ] Reviews and moderation safeguards
 - [ ] Secure image storage and upload validation
 - [ ] Payment provider integration (requires provider/account setup)
