@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Modal from '../common/Modal';
 import { useApp } from '../../context/AppContext';
-import { Phone, Mail, MapPin, Building2, Send, MessageSquare, CheckCircle, ShieldAlert } from 'lucide-react';
+import { MapPin, Building2, Send, MessageSquare, CheckCircle, ShieldAlert } from 'lucide-react';
 
 export default function ContactModal({ book, onClose }) {
   const { showToast, isLoggedIn, setAuthModalMode, navigateTo } = useApp();
@@ -43,13 +43,11 @@ export default function ContactModal({ book, onClose }) {
   };
 
   return (
-    <Modal isOpen={!!book} onClose={onClose} title="Contact Book Seller" maxWidth="max-w-md">
+    <Modal isOpen={!!book} onClose={onClose} title="Chat with Book Seller" maxWidth="max-w-md">
       <div className="space-y-6">
-        
-        {/* Book summary card */}
         <div className="flex gap-3.5 p-3.5 bg-slate-50 rounded-xl border border-slate-100 items-center">
           <img
-            src={book.images[0]}
+            src={book.images?.[0] || book.image_url || ''}
             alt={book.title}
             className="w-14 h-18 object-cover rounded-lg shadow-xs"
           />
@@ -65,7 +63,6 @@ export default function ContactModal({ book, onClose }) {
           </div>
         </div>
 
-        {/* Seller Info Box */}
         <div className="p-4 bg-blue-50/70 border border-blue-100 rounded-2xl space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -74,11 +71,11 @@ export default function ContactModal({ book, onClose }) {
               </div>
               <div>
                 <h4 className="text-sm font-bold text-slate-900">{book.sellerName}</h4>
-                <p className="text-xs text-blue-600 font-semibold">Verified Student Seller</p>
+                <p className="text-xs text-blue-600 font-semibold">Student Seller</p>
               </div>
             </div>
             <span className="px-2.5 py-1 bg-white text-emerald-600 border border-emerald-200 rounded-full text-[11px] font-bold">
-              Direct Contact
+              Private in-app chat
             </span>
           </div>
 
@@ -94,35 +91,16 @@ export default function ContactModal({ book, onClose }) {
           </div>
         </div>
 
-        {/* Quick Contact Buttons */}
-        <div className="grid grid-cols-2 gap-2">
-          <a
-            href={`tel:${book.sellerPhone}`}
-            className="flex items-center justify-center gap-2 px-3 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-colors shadow-xs"
-          >
-            <Phone className="w-4 h-4" />
-            Call Seller
-          </a>
-          <a
-            href={`mailto:${book.sellerEmail}?subject=BookBridge Inquiry: ${encodeURIComponent(book.title)}`}
-            className="flex items-center justify-center gap-2 px-3 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition-colors shadow-xs"
-          >
-            <Mail className="w-4 h-4" />
-            Email Seller
-          </a>
-        </div>
-
-        {/* Persistent in-app message form */}
         <form onSubmit={handleSendMessage} className="space-y-3 pt-2 border-t border-slate-100">
           <label className="block text-xs font-bold text-slate-700 flex items-center gap-1.5">
             <MessageSquare className="w-4 h-4 text-blue-600" />
-            Send In-App Direct Message
+            Send a private message
           </label>
 
           {sent ? (
             <div className="p-4 bg-emerald-50 text-emerald-800 rounded-xl border border-emerald-200 text-center text-xs font-bold flex items-center justify-center gap-2">
               <CheckCircle className="w-5 h-5 text-emerald-600" />
-              Message saved for {book.sellerName}!
+              Message sent to {book.sellerName}!
             </div>
           ) : (
             <>
@@ -130,6 +108,7 @@ export default function ContactModal({ book, onClose }) {
                 rows="3"
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
+                maxLength={2000}
                 className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-white resize-none"
                 required
               />
@@ -144,14 +123,12 @@ export default function ContactModal({ book, onClose }) {
           )}
         </form>
 
-        {/* Security Safety Note */}
         <div className="p-3 bg-slate-100 rounded-xl flex items-start gap-2.5 text-[11px] text-slate-500">
           <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
           <p>
             <strong>Safety Tip:</strong> Meet in well-lit public areas like campus libraries or cafeterias. BookBridge does not handle online payments.
           </p>
         </div>
-
       </div>
     </Modal>
   );
