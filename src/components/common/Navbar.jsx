@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { BookOpen, Search, PlusCircle, Heart, User, LogIn, Menu, X, BookCheck } from 'lucide-react';
+import { BookOpen, Search, PlusCircle, Heart, User, LogIn, Menu, X, BookCheck, MessageCircle } from 'lucide-react';
 
 export default function Navbar() {
   const { activeTab, navigateTo, wishlist, isLoggedIn, setAuthModalMode, currentUser } = useApp();
@@ -10,7 +10,7 @@ export default function Navbar() {
     { id: 'home', label: 'Home', icon: BookOpen },
     { id: 'search', label: 'Search Books', icon: Search },
     { id: 'sell', label: 'Sell Book', icon: PlusCircle },
-    { id: 'my-listings', label: 'My Listings', icon: BookCheck },
+    { id: 'my-listings', label: 'My Listings', icon: BookCheck },\n    { id: 'messages', label: 'Messages', icon: MessageCircle },
     { 
       id: 'wishlist', 
       label: 'Wishlist', 
