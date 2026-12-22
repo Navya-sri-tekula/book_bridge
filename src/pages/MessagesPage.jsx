@@ -19,7 +19,7 @@ export default function MessagesPage() {
       setConversations(data.conversations || []);
     } catch (error) { showToast(error.message, 'error'); }
     finally { setLoading(false); }
-  }, [showToast]);
+  }, []);
 
   const loadMessages = useCallback(async (conversationId) => {
     try {
@@ -28,7 +28,7 @@ export default function MessagesPage() {
       if (!response.ok) throw new Error(data.error || 'Unable to load conversation');
       setMessages(data.messages || []);
     } catch (error) { showToast(error.message, 'error'); }
-  }, [showToast]);
+  }, []);
 
   useEffect(() => {
     if (!isLoggedIn) { setLoading(false); return; }
