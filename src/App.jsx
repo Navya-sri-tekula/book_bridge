@@ -13,6 +13,7 @@ import SellBookPage from './pages/SellBookPage';
 import MyListingsPage from './pages/MyListingsPage';
 import WishlistPage from './pages/WishlistPage';
 import ProfilePage from './pages/ProfilePage';
+import MessagesPage from './pages/MessagesPage';
 
 function MainContent() {
   const {
@@ -50,6 +51,8 @@ function MainContent() {
         return <WishlistPage />;
       case 'profile':
         return <ProfilePage />;
+      case 'messages':
+        return <MessagesPage />;
       default:
         return <HomePage />;
     }
