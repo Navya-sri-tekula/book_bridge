@@ -31,13 +31,13 @@ export default function EditBookModal({ book, onClose }) {
 
   if (!book) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    updateBook(book.id, {
+    const saved = await updateBook(book.id, {
       ...formData,
       price: Number(formData.price)
     });
-    onClose();
+    if (saved) onClose();
   };
 
   return (
