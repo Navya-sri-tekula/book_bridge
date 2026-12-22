@@ -26,16 +26,6 @@ function MainContent() {
     showToast
   } = useApp();
 
-  // If a book details view is triggered directly
-  if (selectedBookForDetails) {
-    return (
-      <BookDetailsPage
-        book={selectedBookForDetails}
-        onBack={() => setSelectedBookForDetails(null)}
-      />
-    );
-  }
-
   // Active page renderer
   const renderPage = () => {
     switch (activeTab) {
@@ -65,7 +55,12 @@ function MainContent() {
 
       {/* Main Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
-        {renderPage()}
+        {selectedBookForDetails ? (
+          <BookDetailsPage
+            book={selectedBookForDetails}
+            onBack={() => setSelectedBookForDetails(null)}
+          />
+        ) : renderPage()}
       </main>
 
       {/* Footer */}
