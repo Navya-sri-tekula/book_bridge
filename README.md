@@ -49,10 +49,10 @@ npm run dev
 Create a local `.env.local` file for server-only environment variables:
 
 ```env
-DATABASE_URL=your_neon_pooled_connection_string
+DATABASE_URL=your_neon_pooled_connection_string\nSESSION_SECRET=your_random_64_character_secret
 ```
 
-Never expose `DATABASE_URL` through a `VITE_` variable or commit secrets to Git.
+Never expose `DATABASE_URL` or `SESSION_SECRET` through a `VITE_` variable or commit secrets to Git. Both must be configured as server-side environment variables in Vercel.
 
 ## Database model
 
@@ -70,7 +70,7 @@ Book metadata also supports publication, edition, subject, and a JSONB images co
 
 The repository contains the React marketplace interface, a Vercel serverless API, and a Neon Postgres schema. Authentication and core listing persistence are now wired to the database. The frontend retains sample catalogue content only when the listings API cannot be reached; an empty database returns an empty catalogue.
 
-**Important:** the existing UI originally used browser storage and demo authentication. A deployed frontend, an environment variable, or an existing database schema does not by itself mean that authentication, listing persistence, messaging, or payments are production-ready. Wishlist persistence, messaging, reviews, image storage, payment integration, and complete end-to-end verification are still required before launch.
+**Important:** account authentication, book listing persistence, wishlist persistence, and initial buyer-to-seller message submission are connected to the API. The app still needs an end-to-end test pass, listing edit flow, inbox/conversation views, reviews, secure image storage, and payment integration before a full public launch.
 
 ### Delivery checklist
 
@@ -79,8 +79,8 @@ The repository contains the React marketplace interface, a Vercel serverless API
 - [x] Neon Postgres project and core schema
 - [x] Server-side registration, login, logout, and signed HTTP-only sessions
 - [x] Persistent book listing create/read, mark-as-sold, and soft-delete (owner-checked)\n- [ ] Full listing edit/update flow
-- [ ] Persistent wishlist (currently browser-local)
-- [ ] Buyer/seller conversations and messages (contact modal is still demo-only)
+- [x] Persistent per-user wishlist
+- [x] Persist initial buyer-to-seller messages and create conversations\n- [ ] Inbox, conversation history, and realtime message updates
 - [ ] Reviews and moderation safeguards
 - [ ] Secure image storage and upload validation
 - [ ] Payment provider integration (requires provider/account setup)
