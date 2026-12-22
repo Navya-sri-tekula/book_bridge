@@ -24,7 +24,7 @@ export function AppProvider({ children }) {
     const saved = localStorage.getItem('bb_user');
     return saved ? JSON.parse(saved) : INITIAL_USER;
   });
-  const [isLoggedIn, setIsLoggedIn] = useState(true);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('');
@@ -43,16 +43,43 @@ export function AppProvider({ children }) {
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
-    localStorage.setItem('bb_books', JSON.stringify(books));
-  }, [books]);
+    let active = true;
+    fetch('/api/books').then((response) => {
+      if (!response.ok) throw new Error('Listings API unavailable');
+      return response.json();
+    }).then((data) => {
+      if (!active) return;
+      setBooks((data.books || []).map((book) => ({
+        ...book,
+        sellerName: book.seller_name || book.sellerName || 'Student seller',
+        sellerEmail: book.seller_email || book.sellerEmail || '',
+        sellerPhone: book.seller_phone || book.sellerPhone || '',
+        sellerCollege: book.seller_college || book.sellerCollege || book.college || '',
+        images: Array.isArray(book.images) && book.images.length ? book.images : (book.image_url ? [book.image_url] : []),
+        datePosted: book.created_at || book.datePosted,
+        status: book.status === 'sold' ? 'Sold' : 'Active'
+      })));
+    }).catch(() => {});
+    fetch('/api/auth').then((response) => response.json()).then((data) => {
+      if (!active) return;
+      if (data.user) {
+        setCurrentUser({ ...data.user, joinedDate: data.user.created_at || 'BookBridge member' });
+        setIsLoggedIn(true);
+      } else {
+        setIsLoggedIn(false);
+      }
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     localStorage.setItem('bb_wishlist', JSON.stringify(wishlist));
   }, [wishlist]);
 
   useEffect(() => {
-    localStorage.setItem('bb_user', JSON.stringify(currentUser));
-  }, [currentUser]);
+    if (isLoggedIn && currentUser) localStorage.setItem('bb_user', JSON.stringify(currentUser));
+    else localStorage.removeItem('bb_user');
+  }, [currentUser, isLoggedIn]);
 
   const showToast = (message, type = 'success') => {
     setToast({ message, type });
@@ -109,10 +136,7 @@ export function AppProvider({ children }) {
   };
 
   const updateBook = (bookId, updatedFields) => {
-    setBooks((prev) =>
-      prev.map((b) => (b.id === bookId ? { ...b, ...updatedFields } : b))
-    );
-    showToast('Listing updated!', 'success');
+    showToast('Editing listings will be available in the next update.', 'info');
   };
 
   const markAsSold = async (bookId) => {
