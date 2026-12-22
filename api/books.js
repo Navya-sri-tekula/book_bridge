@@ -8,7 +8,7 @@ const toBook = (row) => ({
   sellerPhone: row.seller_phone,
   sellerCollege: row.seller_college,
   datePosted: row.created_at,
-  isUserListing: false
+  isUserListing: row.is_user_listing === true
 });
 
 export default async function handler(req, res) {
@@ -19,6 +19,7 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
+      const viewerId = getUserId(req);
       const q = String(req.query?.q || '').trim();
       const category = String(req.query?.category || '').trim();
       const area = String(req.query?.area || '').trim();
@@ -27,7 +28,7 @@ export default async function handler(req, res) {
           b.subject, b.condition, b.price, b.description, b.image_url, b.images,
           b.area, b.college, b.status, b.created_at,
           u.name AS seller_name, u.email AS seller_email, u.phone AS seller_phone,
-          u.college AS seller_college
+          u.college AS seller_college, (b.seller_id = ${viewerId}) AS is_user_listing
         FROM books b JOIN users u ON u.id = b.seller_id
         WHERE b.status = 'active'
           AND (${q} = '' OR b.title ILIKE ${'%' + q + '%'} OR COALESCE(b.author, '') ILIKE ${'%' + q + '%'})
@@ -66,14 +67,41 @@ export default async function handler(req, res) {
     if (req.method === 'PATCH') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
       const id = String(body.id || '');
-      const status = String(body.status || '');
-      if (!id || !['active', 'sold', 'removed'].includes(status)) {
-        return res.status(400).json({ error: 'A valid listing id and status are required' });
+      if (!id) return res.status(400).json({ error: 'Listing id is required' });
+
+      // Status-only updates are used by the Mark as Sold action.
+      if (body.status !== undefined) {
+        const status = String(body.status);
+        if (!['active', 'sold', 'removed'].includes(status)) {
+          return res.status(400).json({ error: 'Invalid listing status' });
+        }
+        const rows = await sql`
+          UPDATE books SET status = ${status}, updated_at = now()
+          WHERE id = ${id} AND seller_id = ${userId}
+          RETURNING id, status, updated_at
+        `;
+        if (!rows[0]) return res.status(404).json({ error: 'Listing not found' });
+        return res.status(200).json({ book: rows[0] });
       }
+
+      const title = String(body.title || '').trim();
+      const area = String(body.area || '').trim();
+      const condition = String(body.condition || '').trim();
+      const price = Number(body.price);
+      if (!title || !area || !condition || !Number.isFinite(price) || price < 0) {
+        return res.status(400).json({ error: 'Title, condition, area and a valid price are required' });
+      }
+      const author = String(body.author || '').trim();
+      const category = String(body.category || 'Other').trim();
+      const description = String(body.description || '').trim();
       const rows = await sql`
-        UPDATE books SET status = ${status}, updated_at = now()
-        WHERE id = ${id} AND seller_id = ${userId}
-        RETURNING id, status, updated_at
+        UPDATE books
+        SET title = ${title}, author = ${author || null},
+            category = ${category}, condition = ${condition}, area = ${area},
+            price = ${price}, description = ${description || null},
+            updated_at = now()
+        WHERE id = ${id} AND seller_id = ${userId} AND status <> 'removed'
+        RETURNING *
       `;
       if (!rows[0]) return res.status(404).json({ error: 'Listing not found' });
       return res.status(200).json({ book: rows[0] });
