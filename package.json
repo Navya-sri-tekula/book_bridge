@@ -12,7 +12,8 @@
   "dependencies": {
     "lucide-react": "^1.28.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "@neondatabase/serverless": "^1.0.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -23,9 +24,16 @@
     "tailwindcss": "^4.3.3",
     "vite": "^8.2.0"
   },
-  "description": "This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.",
+  "description": "A local-first student marketplace for buying and selling second-hand books.",
   "main": "vite.config.js",
-  "keywords": [],
+  "keywords": [
+    "student-marketplace",
+    "used-books",
+    "react",
+    "vite",
+    "neon-postgres",
+    "vercel"
+  ],
   "author": "",
   "license": "ISC"
 }
