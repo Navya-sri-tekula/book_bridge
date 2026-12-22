@@ -68,19 +68,19 @@ Book metadata also supports publication, edition, subject, and a JSONB images co
 
 ## Current implementation status
 
-The repository contains the React marketplace interface and demo seed data. The Vercel production deployment is available at the live-app URL above, and the Neon schema has been provisioned.
+The repository contains the React marketplace interface, a Vercel serverless API, and a Neon Postgres schema. Authentication and core listing persistence are now wired to the database. The frontend retains sample catalogue content only when the listings API cannot be reached; an empty database returns an empty catalogue.
 
-**Important:** the existing UI originally used browser storage and demo authentication. A deployed frontend, an environment variable, or an existing database schema does not by itself mean that authentication, listing persistence, messaging, or payments are production-ready. Those flows must be connected to the API and tested end to end before launch.
+**Important:** the existing UI originally used browser storage and demo authentication. A deployed frontend, an environment variable, or an existing database schema does not by itself mean that authentication, listing persistence, messaging, or payments are production-ready. Wishlist persistence, messaging, reviews, image storage, payment integration, and complete end-to-end verification are still required before launch.
 
 ### Delivery checklist
 
 - [x] React marketplace interface and responsive pages
 - [x] Vercel production deployment
 - [x] Neon Postgres project and core schema
-- [ ] Server-side authentication and session management
-- [ ] Persistent book create/read/update/delete
-- [ ] Persistent wishlist
-- [ ] Buyer/seller conversations and messages
+- [x] Server-side registration, login, logout, and signed HTTP-only sessions
+- [x] Persistent book listing create/read, mark-as-sold, and soft-delete (owner-checked)\n- [ ] Full listing edit/update flow
+- [ ] Persistent wishlist (currently browser-local)
+- [ ] Buyer/seller conversations and messages (contact modal is still demo-only)
 - [ ] Reviews and moderation safeguards
 - [ ] Secure image storage and upload validation
 - [ ] Payment provider integration (requires provider/account setup)
