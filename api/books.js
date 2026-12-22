@@ -4,8 +4,6 @@ import { getUserId } from '../lib/session.js';
 const toBook = (row) => ({
   ...row,
   sellerName: row.seller_name,
-  sellerEmail: row.seller_email,
-  sellerPhone: row.seller_phone,
   sellerCollege: row.seller_college,
   datePosted: row.created_at,
   isUserListing: row.is_user_listing === true
@@ -27,8 +25,8 @@ export default async function handler(req, res) {
         SELECT b.id, b.title, b.author, b.publication, b.edition, b.category,
           b.subject, b.condition, b.price, b.description, b.image_url, b.images,
           b.area, b.college, b.status, b.created_at,
-          u.name AS seller_name, u.email AS seller_email, u.phone AS seller_phone,
-          u.college AS seller_college, (b.seller_id = ${viewerId}) AS is_user_listing
+          u.name AS seller_name, u.college AS seller_college,
+          (b.seller_id = ${viewerId}) AS is_user_listing
         FROM books b JOIN users u ON u.id = b.seller_id
         WHERE b.status = 'active'
           AND (${q} = '' OR b.title ILIKE ${'%' + q + '%'} OR COALESCE(b.author, '') ILIKE ${'%' + q + '%'})
