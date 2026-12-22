@@ -5,7 +5,7 @@ import Badge from '../components/common/Badge';
 import { 
   Heart, 
   Share2, 
-  PhoneCall, 
+  PhoneCall, MessageCircle, 
   MapPin, 
   BookOpen, 
   User, 
@@ -170,8 +170,8 @@ export default function BookDetailsPage({ book, onBack }) {
               onClick={() => setContactingBook(book)}
               className="w-full sm:flex-1 py-3.5 px-6 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm rounded-2xl transition-all shadow-lg shadow-blue-500/25 active:scale-98 flex items-center justify-center gap-2"
             >
-              <PhoneCall className="w-4 h-4" />
-              Contact Seller Now
+              <MessageCircle className="w-4 h-4" />
+              Chat with Seller
             </button>
 
             <button
