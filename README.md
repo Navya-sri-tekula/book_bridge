@@ -1,16 +1,93 @@
-# React + Vite
+# BookBridge — Student Book Marketplace
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+BookBridge helps students discover, buy, and sell pre-owned textbooks from people in their nearby campus or local area. The product is designed around **local discovery and in-person handoff** — no shipping workflow is required.
 
-Currently, two official plugins are available:
+**Live app:** https://bookbridge-bice.vercel.app  
+**Repository:** https://github.com/Navya-sri-tekula/book_bridge
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Product goals
 
-## React Compiler
+- Find affordable second-hand textbooks by title, author, category, condition, price, college, and area.
+- Let students publish and manage book listings.
+- Help buyers contact nearby sellers and arrange a safe public handoff.
+- Save interesting books to a wishlist.
+- Keep the experience simple, responsive, and student-friendly.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Technology
 
-## Expanding the Oxlint configuration
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 19 |
+| Build tooling | Vite |
+| Styling | Tailwind CSS 4 |
+| Icons | Lucide React |
+| Hosting | Vercel |
+| Database | Neon Postgres |
+| Database driver | `@neondatabase/serverless` |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Repository structure
+
+```text
+src/
+  components/   Reusable UI (navigation, book cards, modals, auth)
+  context/      Shared application state
+  data/         Seed/demo content and categories
+  pages/        Home, search, details, sell, listings, wishlist, profile
+  assets/       Static assets
+api/            Vercel serverless API endpoints
+```
+
+## Local development
+
+Requirements: Node.js 20+ and npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Create a local `.env.local` file for server-only environment variables:
+
+```env
+DATABASE_URL=your_neon_pooled_connection_string
+```
+
+Never expose `DATABASE_URL` through a `VITE_` variable or commit secrets to Git.
+
+## Database model
+
+The Neon database currently contains these core tables:
+
+- `users` — student account and contact profile
+- `books` — book metadata, price, condition, pickup area, seller and listing status
+- `wishlists` — saved books per user
+- `conversations` and `messages` — buyer/seller communication
+- `reviews` — buyer feedback about sellers/listings
+
+Book metadata also supports publication, edition, subject, and a JSONB images collection.
+
+## Current implementation status
+
+The repository contains the React marketplace interface and demo seed data. The Vercel production deployment is available at the live-app URL above, and the Neon schema has been provisioned.
+
+**Important:** the existing UI originally used browser storage and demo authentication. A deployed frontend, an environment variable, or an existing database schema does not by itself mean that authentication, listing persistence, messaging, or payments are production-ready. Those flows must be connected to the API and tested end to end before launch.
+
+### Delivery checklist
+
+- [x] React marketplace interface and responsive pages
+- [x] Vercel production deployment
+- [x] Neon Postgres project and core schema
+- [ ] Server-side authentication and session management
+- [ ] Persistent book create/read/update/delete
+- [ ] Persistent wishlist
+- [ ] Buyer/seller conversations and messages
+- [ ] Reviews and moderation safeguards
+- [ ] Secure image storage and upload validation
+- [ ] Payment provider integration (requires provider/account setup)
+- [ ] Automated tests, accessibility checks, and production smoke tests
+
+## Safety and marketplace guidance
+
+- Do not publish passwords, database URLs, API keys, or private credentials.
+- Buyers and sellers should arrange handoffs in public, well-lit locations.
+- Payments should only be enabled after a payment provider, webhook verification, refund handling, and dispute process are configured.
