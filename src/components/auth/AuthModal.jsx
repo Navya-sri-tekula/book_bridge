@@ -8,8 +8,8 @@ export default function AuthModal() {
   const { authModalMode, setAuthModalMode, loginUser, registerUser, showToast } = useApp();
   const isLogin = authModalMode === 'login';
 
-  const [email, setEmail] = useState('aarav.sharma@example.com');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
   // Register form state
   const [regForm, setRegForm] = useState({
@@ -30,7 +30,7 @@ export default function AuthModal() {
       showToast('Please enter your email and password', 'error');
       return;
     }
-    loginUser(email);
+    loginUser(email, password).catch((error) => showToast(error.message, 'error'));
   };
 
   const handleRegisterSubmit = (e) => {
@@ -43,7 +43,7 @@ export default function AuthModal() {
       showToast('Please fill in all required fields', 'error');
       return;
     }
-    registerUser(regForm);
+    registerUser(regForm).catch((error) => showToast(error.message, 'error'));
   };
 
   return (
@@ -132,15 +132,6 @@ export default function AuthModal() {
               Log In
             </button>
 
-            {/* Quick Demo Login Button */}
-            <button
-              type="button"
-              onClick={() => loginUser('aarav.sharma@example.com')}
-              className="w-full py-2.5 border border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-100/50 text-blue-700 text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-1.5"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-              Quick Demo Login (Aarav Sharma)
-            </button>
           </form>
         ) : (
           /* REGISTER FORM */
